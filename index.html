@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#EAF4FC">
+  <title>HSK Pocket — учи китайский</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="logo" href="#" onclick="showPage('home')">
+      <span class="logo-icon">汉</span>
+      <span>HSK <b>Pocket</b></span>
+    </a>
+    <button class="menu-button" onclick="toggleMenu()">☰</button>
+  </header>
+
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <button class="nav-item active" data-page="home" onclick="showPage('home')">⌂ Главная</button>
+      <button class="nav-item" data-page="dictionary" onclick="showPage('dictionary')">▤ Словарь</button>
+      <button class="nav-item" data-page="cards" onclick="showPage('cards')">▣ Карточки</button>
+      <button class="nav-item" data-page="quiz" onclick="showPage('quiz')">✎ Тесты</button>
+      <button class="nav-item" data-page="progress" onclick="showPage('progress')">▥ Мой прогресс</button>
+      <button class="nav-item" data-page="premium" onclick="showPage('premium')">★ Premium</button>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- ГЛАВНАЯ -->
+      <section class="page active" id="home">
+        <div class="welcome">
+          <div>
+            <p class="eyebrow">ТВОЙ КИТАЙСКИЙ — ШАГ ЗА ШАГОМ</p>
+            <h1>学习中文，<br>каждый день!</h1>
+            <p class="muted">Запоминай слова, тренируйся и отслеживай свой прогресс.</p>
+          </div>
+          <div class="welcome-character">中</div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span>Выучено слов</span>
+            <strong id="learnedCount">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Избранное</span>
+            <strong id="favoriteCount">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Тестов пройдено</span>
+            <strong id="quizCount">0</strong>
+          </div>
+        </div>
+
+        <h2>Выбери свой уровень</h2>
+        <div class="levels-grid">
+          <button class="level-card" onclick="openLevel(1)">
+            <span>HSK</span><strong>1</strong><small>Начальный</small>
+          </button>
+          <button class="level-card" onclick="openLevel(2)">
+            <span>HSK</span><strong>2</strong><small>Базовый</small>
+          </button>
+          <button class="level-card" onclick="openLevel(3)">
+            <span>HSK</span><strong>3</strong><small>Средний</small>
+          </button>
+          <button class="level-card" onclick="openLevel(4)">
+            <span>HSK</span><strong>4</strong><small>Продвинутый</small>
+          </button>
+        </div>
+
+        <div class="quick-card">
+          <div>
+            <p class="eyebrow">ПРОДОЛЖАЙ УЧИТЬСЯ</p>
+            <h3>Пора повторить слова!</h3>
+            <p class="muted">Открой карточки и проверь свою память.</p>
+            <button class="primary-button" onclick="showPage('cards')">Начать повторение →</button>
+          </div>
+          <div class="quick-icon">记</div>
+        </div>
+      </section>
+
+      <!-- СЛОВАРЬ -->
+      <section class="page" id="dictionary">
+        <p class="eyebrow">ТВОЯ БАЗА СЛОВ</p>
+        <h1>Словарь</h1>
+        <p class="muted">Ищи слова по иероглифам, пиньиню или переводу.</p>
+
+        <input id="searchInput" class="search-input"
+          type="search" placeholder="Например: 你好, nǐ hǎo, привет..."
+          oninput="renderDictionary()">
+
+        <div class="filter-row">
+          <button class="filter active" onclick="setLevelFilter('all',this)">Все</button>
+          <button class="filter" onclick="setLevelFilter(1,this)">HSK 1</button>
+          <button class="filter" onclick="setLevelFilter(2,this)">HSK 2</button>
+          <button class="filter" onclick="setLevelFilter(3,this)">HSK 3</button>
+          <button class="filter" onclick="setLevelFilter(4,this)">HSK 4</button>
+        </div>
+
+        <div id="dictionaryList" class="word-list"></div>
+      </section>
+
+      <!-- КАРТОЧКИ -->
+      <section class="page" id="cards">
+        <p class="eyebrow">ЗАПОМИНАЙ ЭФФЕКТИВНО</p>
+        <h1>Карточки</h1>
+        <p class="muted">Вспомни перевод, прежде чем открыть ответ.</p>
+
+        <div class="flashcard" id="flashcard">
+          <span class="card-label">КИТАЙСКОЕ СЛОВО</span>
+          <div class="flash-hanzi" id="cardHanzi">你好</div>
+          <div class="flash-pinyin" id="cardPinyin">nǐ hǎo</div>
+          <div id="cardAnswer" class="card-answer hidden">
+            Привет
+          </div>
+          <button class="primary-button" id="revealButton" onclick="revealCard()">Показать перевод</button>
+        </div>
+
+        <div class="card-controls">
+          <button class="secondary-button" onclick="previousCard()">← Назад</button>
+          <button class="primary-button" onclick="nextCard()">Следующее →</button>
+        </div>
+      </section>
+
+      <!-- ТЕСТ -->
+      <section class="page" id="quiz">
+        <p class="eyebrow">ПРОВЕРЬ СЕБЯ</p>
+        <h1>Мини-тест</h1>
+        <p class="muted">Выбери правильный перевод китайского слова.</p>
+
+        <div class="quiz-card">
+          <div class="quiz-counter" id="quizCounter">Вопрос 1</div>
+          <div class="quiz-hanzi" id="quizHanzi">你好</div>
+          <div class="quiz-options" id="quizOptions"></div>
+          <p id="quizFeedback" class="quiz-feedback"></p>
+          <button class="primary-button hidden" id="nextQuestion" onclick="nextQuestion()">Дальше →</button>
+        </div>
+      </section>
+
+      <!-- ПРОГРЕСС -->
+      <section class="page" id="progress">
+        <p class="eyebrow">ТВОИ РЕЗУЛЬТАТЫ</p>
+        <h1>Мой прогресс</h1>
+        <div class="progress-card">
+          <h3>Выученные слова</h3>
+          <strong id="progressLearned">0</strong>
+          <div class="progress-track"><div id="progressBar"></div></div>
+          <p class="muted" id="progressText">Начни учить слова, чтобы увидеть свой прогресс.</p>
+        </div>
+        <div class="progress-card">
+          <h3>Твоя статистика</h3>
+          <p>Избранное: <b id="progressFavorites">0</b></p>
+          <p>Пройдено тестов: <b id="progressQuizzes">0</b></p>
+          <button class="secondary-button" onclick="resetProgress()">Сбросить прогресс</button>
+        </div>
+      </section>
+
+      <!-- PREMIUM -->
+      <section class="page" id="premium">
+        <div class="premium-card">
+          <span class="premium-star">★</span>
+          <p class="eyebrow">HSK POCKET PREMIUM</p>
+          <h1>Учись без ограничений</h1>
+          <p>Полная база слов, дополнительные упражнения и расширенные материалы для подготовки к HSK 1–4.</p>
+          <ul>
+            <li>Полный словарь уровней HSK 1–4</li>
+            <li>Дополнительные тесты</li>
+            <li>Тематические подборки слов</li>
+            <li>Материалы для повторения</li>
+          </ul>
+          <h2>Скоро</h2>
+          <p class="muted">Информация о покупке появится после подготовки Premium-версии.</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer>HSK Pocket · Учим китайский вместе</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
